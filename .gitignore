@@ -1,0 +1,9 @@
+# Ignore massive binary files
+*.chm
+*.pdf
+
+# Ignore extracted CHM folders and temporary outputs
+extracted/
+*temp*
+*.bak
+*backup*
