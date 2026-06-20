@@ -7,3 +7,7 @@ extracted/
 *temp*
 *.bak
 *backup*
+
+# Ignore massive Calibre Portable binaries and run logs
+Calibre Portable/
+*.log

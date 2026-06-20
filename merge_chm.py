@@ -101,14 +101,36 @@ def main():
         print(f"Error: CHM file not found: {chm_path}")
         sys.exit(1)
 
-    chm_dir = os.path.dirname(chm_path)
+    # Establish working directories
+    script_dir = os.path.dirname(os.path.abspath(__file__))
     chm_basename = os.path.splitext(os.path.basename(chm_path))[0]
     
-    # Establish working directories
-    extracted_dir = os.path.join(chm_dir, f"_extracted_{chm_basename}")
+    # We ALWAYS perform decompilation inside the script's directory to ensure write permissions.
+    # This prevents failures when trying to write to read-only paths (e.g. C:\Program Files)
+    extracted_dir = os.path.join(script_dir, f"_extracted_{chm_basename}")
     output_html_path = os.path.join(extracted_dir, "merged.html")
     merged_css_path = os.path.join(extracted_dir, "merged_style.css")
+    
+    # Default to placing output PDF alongside the source CHM.
+    # If that path is write-protected, fallback to the script's folder.
+    chm_dir = os.path.dirname(chm_path)
     output_pdf_path = os.path.join(chm_dir, f"{chm_basename}.pdf")
+    
+    # Test if the CHM directory is writeable
+    is_chm_dir_writeable = False
+    try:
+        test_file = os.path.join(chm_dir, ".write_test")
+        with open(test_file, "w") as f:
+            f.write("")
+        os.remove(test_file)
+        is_chm_dir_writeable = True
+    except Exception:
+        pass
+        
+    if not is_chm_dir_writeable:
+        output_pdf_path = os.path.join(script_dir, f"{chm_basename}.pdf")
+        print(f"[WARNING] Source CHM directory is read-only or write-protected.")
+        print(f"[WARNING] Fallback: PDF will be saved to: {output_pdf_path}")
 
     # 2. Check for MS Edge
     msedge_path = find_msedge()
